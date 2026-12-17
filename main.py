@@ -104,29 +104,33 @@ def max_independent(adj, mask):
         order = []
         append = order.append
         color = 0
+        adj_local = adj
+        bitidx = BITIDX
         while p:
             color += 1
             q = p
             cc = color << 6
             while q:
                 b = q & -q
-                v = BITIDX[b]
+                v = bitidx[b]
                 append(v | cc)
                 p ^= b
-                q &= adj[v]
+                q &= adj_local[v]
         return order
 
     def expand(order, cand, size):
         nonlocal best
+        cadj_local = cadj
+        sort_local = color_sort
         for i in range(len(order) - 1, -1, -1):
             e = order[i]
             if size + (e >> 6) <= best:
                 return
             v = e & 63
             cand ^= 1 << v
-            newmask = cadj[v] & cand
+            newmask = cadj_local[v] & cand
             if newmask:
-                expand(color_sort(newmask), newmask, size + 1)
+                expand(sort_local(newmask), newmask, size + 1)
             elif size + 1 > best:
                 best = size + 1
 
